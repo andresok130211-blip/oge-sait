@@ -30,3 +30,6 @@
 @keyframes vpIn{from{opacity:0;transform:translateY(12px)}to{opacity:.55;transform:none}}
 #vp .vp-part.now{animation:vpNow .5s ease both}
 @keyframes vpNow{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* доп. теория и разобранные примеры */
+.xmore,.xexs{margin:14px 0}.xmore h5,.xexs h5{margin:0 0 8px;font-size:1rem}.xex{border:1px solid rgba(128,128,128,.35);border-radius:12px;padding:10px 12px;margin:8px 0}.xex.hard{border-left:4px solid #e11d48}.xex.easy{border-left:4px solid #16a34a}.xex summary{cursor:pointer;line-height:1.4}.xl{font-size:.75rem;padding:2px 8px;border-radius:99px;background:rgba(128,128,128,.2);margin:0 4px}.xex ol{margin:8px 0 6px 20px;padding:0}.xex li{margin:4px 0}.xa{margin:6px 0 0;font-weight:700}
