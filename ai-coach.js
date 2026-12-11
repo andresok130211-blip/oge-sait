@@ -34,7 +34,7 @@
   }
 
   function api(path) {
-    var isLocal = /^(localhost|127\.0\.0\.1)$/i.test(location.hostname) && location.port !== '8888' && location.port !== '8889';
+    var isLocal = !(/^[a-z0-9-]*\.?preparationforoge\.netlify\.app$/i.test(location.hostname) || (/^(localhost|127\.0\.0\.1)$/i.test(location.hostname) && (location.port === '8888' || location.port === '8889')));
     return (isLocal ? 'https://preparationforoge.netlify.app' : '') + '/api/coach' + path;
   }
 

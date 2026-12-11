@@ -343,7 +343,7 @@ async function handleGet(url: URL) {
   });
 }
 
-export default async (req: Request) => {
+const handler = async (req: Request) => {
   const url = new URL(req.url);
   try {
     if (req.method === "GET") return await handleGet(url);
@@ -359,6 +359,20 @@ export default async (req: Request) => {
     console.error("ai-coach error", e);
     return json({ error: "Сбой сервера наставника" }, 500);
   }
+};
+
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
+export default async (req: Request) => {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+  const res = await handler(req);
+  const h = new Headers(res.headers);
+  for (const k in CORS) h.set(k, CORS[k]);
+  return new Response(res.body, { status: res.status, headers: h });
 };
 
 export const config: Config = {

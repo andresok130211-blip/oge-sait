@@ -24,7 +24,7 @@
 
   function apiUrl() {
     // Local static preview has no functions, so fall back to production API.
-    var isLocal = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname) && window.location.port !== '8888' && window.location.port !== '8889';
+    var isLocal = !(/^[a-z0-9-]*\.?preparationforoge\.netlify\.app$/i.test(location.hostname) || (/^(localhost|127\.0\.0\.1)$/i.test(location.hostname) && (location.port === '8888' || location.port === '8889')));
     if (isLocal) {
       return 'https://preparationforoge.netlify.app/api/ai-tutor';
     }

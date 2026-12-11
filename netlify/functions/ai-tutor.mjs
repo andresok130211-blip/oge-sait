@@ -44,7 +44,7 @@ const SUBJECT_NAMES = {
 
 const MODEL = 'claude-sonnet-5-5';
 
-export default async (req) => {
+const handler = async (req) => {
   if (req.method !== 'POST') {
     return Response.json({ error: 'Method not allowed' }, { status: 405 });
   }
@@ -120,6 +120,20 @@ export default async (req) => {
   } catch (e) {
     return Response.json({ error: 'Сбой сервера ИИ. Попробуйте позже.' }, { status: 500 });
   }
+};
+
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
+export default async (req) => {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+  const res = await handler(req);
+  const h = new Headers(res.headers);
+  for (const k in CORS) h.set(k, CORS[k]);
+  return new Response(res.body, { status: res.status, headers: h });
 };
 
 export const config = {

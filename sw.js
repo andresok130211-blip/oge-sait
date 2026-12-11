@@ -1,4 +1,4 @@
-const CACHE = 'oge-v7';
+const CACHE = 'oge-v8';
 const PRECACHE = ['./icon-192.png','./icon-512.png','./manifest.webmanifest'];
 
 self.addEventListener('install', e => {

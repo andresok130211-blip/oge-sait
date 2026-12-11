@@ -313,7 +313,7 @@
         var t = ta.value.trim(); if (t.length < 30) { alert('Вставь текст подлиннее'); return; }
         var btn = this, out = b.querySelector('#wr'); btn.disabled = true; out.style.display = 'block'; out.textContent = 'ИИ читает…';
         var q = 'Проверь мою письменную работу по предмету «' + SUBJ[S] + '» (' + ks[ki][0] + '). Критерии: ' + ks[ki][1].join('; ') + '. Напиши коротко: что сделано хорошо, что исправить, и какие ошибки есть. Не переписывай текст целиком и не выставляй баллы ОГЭ.\n\nМоя работа:\n' + t;
-        var local = /^(localhost|127\.0\.0\.1)$/i.test(location.hostname) && location.port !== '8888' && location.port !== '8889';
+        var local = !(/^[a-z0-9-]*\.?preparationforoge\.netlify\.app$/i.test(location.hostname) || (/^(localhost|127\.0\.0\.1)$/i.test(location.hostname) && (location.port === '8888' || location.port === '8889')));
         fetch((local ? 'https://preparationforoge.netlify.app' : '') + '/api/ai-tutor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subject: S, question: q.slice(0, 1990), history: [] }) })
           .then(function (r) { return r.json().catch(function () { return {}; }); })
           .then(function (d) { out.textContent = d.answer || d.error || 'Не удалось получить ответ.'; })
