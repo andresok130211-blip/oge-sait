@@ -5,96 +5,165 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>ОГЭ и школьная программа 5–9 классов</title>
 <meta name="description" content="Бесплатная подготовка к ОГЭ с нуля. Задание дня, серия дней, прогресс, мини-тест. Все предметы.">
-<meta name="theme-color" content="#7c3aed">
+<meta name="theme-color" content="#e6e0f8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/home-00-base.css">
-<link rel="stylesheet" href="css/home-01-background.css">
-<link rel="stylesheet" href="css/home-02-header.css">
-<link rel="stylesheet" href="css/home-03-stats.css">
 <link rel="stylesheet" href="css/home-04-mission.css">
-<link rel="stylesheet" href="css/home-05-progress.css">
 <link rel="stylesheet" href="css/home-06-mini-test.css">
-<link rel="stylesheet" href="css/home-07-share.css">
-<link rel="stylesheet" href="css/home-08-subject-cards.css">
-<link rel="stylesheet" href="css/home-09-app-panel.css">
 <link rel="stylesheet" href="css/home-10-confetti.css">
 <link rel="stylesheet" href="css/home-11-toast.css">
-<link rel="stylesheet" href="css/home-12-white-theme.css">
-<link rel="stylesheet" href="css/home-13-white-fixes.css">
+<link rel="stylesheet" href="css/home-14-dashboard.css">
 </head>
-<body>
-<div class="bg" aria-hidden="true">
-  <div class="blob b1"></div>
-  <div class="blob b2"></div>
-  <div class="blob b3"></div>
-  <div class="blob b4"></div>
-  <div class="stars" id="stars"></div>
-</div>
+<body class="dash">
 <canvas id="confetti"></canvas>
 <div class="toast" id="toast"></div>
 
+<div class="shell">
 <div class="wrap">
-  <header class="header">
-    <div class="badge">ОГЭ 2025–2026 · бесплатно</div>
-    <h1>Подготовка к ОГЭ</h1>
-    <p>С нуля · теория · практика · варианты<br>Заходи каждый день — стрик растёт 🔥</p>
+
+  <!-- Top navigation -->
+  <header class="topnav">
+    <a class="logo" href="index.html">ОГЭ <span>Discover</span></a>
+    <nav class="navpill" aria-label="Разделы">
+      <a class="active" href="#top">Главная</a>
+      <a href="#subjects">Мои предметы</a>
+      <a href="#aiCoachCard">ИИ-наставник</a>
+      <a href="#missionCard">Задание дня</a>
+      <a href="#progressCard">Прогресс</a>
+      <a href="#appPanel">Приложение</a>
+    </nav>
+    <div class="nav-tools">
+      <button type="button" class="round-btn" id="searchBtn" aria-label="Поиск предмета">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
+      <button type="button" class="round-btn" id="bellBtn" aria-label="Напоминания">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <i class="dot" id="bellDot"></i>
+      </button>
+      <button type="button" class="profile" id="profileBtn" aria-label="Изменить имя">
+        <span class="ava" id="avaLetter">У</span>
+        <span class="pinfo"><b id="profileName">Ученик</b><small>9 класс · ОГЭ</small></span>
+        <svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </div>
   </header>
 
-  <!-- Streak + XP -->
-  <div class="stats-row">
-    <div class="stat-card">
-      <span class="emoji">🔥</span>
-      <div class="val" id="streakVal">0</div>
-      <div class="lbl">дней подряд</div>
-    </div>
-    <div class="stat-card">
-      <span class="emoji">⭐</span>
-      <div class="val" id="xpVal">0</div>
-      <div class="lbl">очков XP</div>
-    </div>
+  <div class="searchbar" id="searchBar">
+    <input id="searchInput" type="search" placeholder="Найти предмет: математика, химия…" autocomplete="off">
   </div>
 
-  <!-- AI coach: remembers mistakes, swipeable hints -->
-  <div id="aiCoach"></div>
-
-  <!-- Daily mission -->
-  <div class="mission" id="missionCard">
-    <div class="mission-tag">⚡ Задание дня</div>
-    <h3 id="missionTitle">Загрузка…</h3>
-    <p id="missionDesc"></p>
-    <div class="mission-btns">
-      <a class="btn btn-primary" id="missionGo" href="#">К уроку →</a>
-      <button type="button" class="btn btn-ok" id="missionDone" style="display:none">Готово ✓ (+15 XP)</button>
-      <button type="button" class="btn btn-soft" id="missionSkip">Другое</button>
+  <!-- Hero -->
+  <section class="hero" id="top">
+    <div class="hero-text">
+      <h1>Рады видеть тебя, <span id="heroName">друг</span>! <span class="wave">👋</span></h1>
+      <p id="heroSub">Продолжай учиться и получи 15 XP сегодня. Твоя серия: 0 дней</p>
     </div>
-  </div>
-
-  <!-- Progress -->
-  <div class="progress-panel">
-    <h3>📊 Твой прогресс</h3>
-    <div id="progressList"></div>
-  </div>
-
-  <!-- Mini test CTA -->
-  <div class="mission" style="animation-delay:.08s">
-    <div class="mission-tag" style="background:linear-gradient(135deg,#06b6d4,#2563eb)">🎯 Мини-тест</div>
-    <h3>На сколько ты готов к ОГЭ?</h3>
-    <p>5 быстрых вопросов из разных предметов. Узнай уровень и поделись с другом.</p>
-    <div class="mission-btns">
-      <button type="button" class="btn btn-cyan" id="startQuiz">Пройти тест</button>
+    <div class="hero-stats">
+      <div class="hs"><div class="num" id="xpVal">0</div><div class="lbl">Всего XP</div></div>
+      <div class="hs"><div class="num" id="streakVal">0</div><div class="lbl">Дней подряд</div></div>
+      <div class="hs"><div class="num" id="startedVal">00</div><div class="lbl">Предметов начато</div></div>
     </div>
-  </div>
+  </section>
+
+  <!-- Dashboard grid -->
+  <section class="grid">
+
+    <!-- Chart -->
+    <article class="panel chart-card" id="progressCard">
+      <div class="panel-head">
+        <h3>Прогресс по предметам</h3>
+        <span class="chip-sel">Все предметы</span>
+      </div>
+      <div class="legend">
+        <span><i class="l1"></i>Пройдено <b id="avgDone">0%</b></span>
+        <span><i class="l2"></i>Осталось</span>
+      </div>
+      <div class="chart" id="chart"></div>
+      <div id="progressList" hidden></div>
+    </article>
+
+    <!-- Daily mission as course card -->
+    <article class="panel course mission" id="missionCard">
+      <div class="course-top">
+        <button type="button" class="round-btn sm" id="missionSkip" aria-label="Другое задание" title="Другое задание">⋯</button>
+        <a class="round-btn sm" id="missionGo" href="#" aria-label="К уроку">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+        </a>
+      </div>
+      <div class="mission-tag">⚡ Задание дня</div>
+      <h3 id="missionTitle">Загрузка…</h3>
+      <p id="missionDesc" class="course-sub"></p>
+      <div class="course-nums">
+        <div><b>15</b><small>XP</small></div>
+        <div><b>10</b><small>минут</small></div>
+      </div>
+      <div class="tags">
+        <span>Сегодня</span><span>Практика</span>
+        <button type="button" class="tag-btn" id="missionDone" style="display:none">Готово ✓ (+15 XP)</button>
+      </div>
+      <div class="stripes" id="missionStripes"></div>
+      <div class="course-foot"><span>Выполнено</span><b id="missionPct">0%</b></div>
+    </article>
+
+    <!-- Mini test as course card -->
+    <article class="panel course" id="quizCard">
+      <div class="course-top">
+        <span class="round-btn sm" aria-hidden="true">⋯</span>
+        <button type="button" class="round-btn sm" id="startQuiz" aria-label="Пройти тест">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+        </button>
+      </div>
+      <h3>Мини-тест готовности к ОГЭ</h3>
+      <p class="course-sub">5 вопросов из разных предметов</p>
+      <div class="course-nums">
+        <div><b>5</b><small>вопросов</small></div>
+        <div><b>3</b><small>минуты</small></div>
+      </div>
+      <div class="tags"><span>Новинка</span><span>Все предметы</span></div>
+      <div class="stripes" id="quizStripes"></div>
+      <div class="course-foot"><span>Лучший результат</span><b id="quizPct">0%</b></div>
+    </article>
+
+    <!-- AI coach -->
+    <article class="panel coach-card" id="aiCoachCard">
+      <div id="aiCoach"></div>
+    </article>
+
+    <!-- Calendar + upcoming -->
+    <article class="panel cal-card">
+      <div class="cal">
+        <div class="panel-head"><h3>Календарь</h3></div>
+        <div class="cal-nav">
+          <span id="calMonth"></span>
+          <span><button type="button" id="calPrev" aria-label="Предыдущий месяц">‹</button><button type="button" id="calNext" aria-label="Следующий месяц">›</button></span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div class="upcoming">
+        <div class="panel-head"><h3>Предстоящее занятие</h3></div>
+        <a class="up-item" id="upItem" href="#missionCard">
+          <span class="up-time" id="upTime">18:00</span>
+          <span class="up-info"><small id="upDate"></small><b id="upTitle">Задание дня</b></span>
+          <span class="round-btn xs"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+        </a>
+        <p class="up-hint">Время напоминания можно поменять в разделе «Приложение».</p>
+      </div>
+    </article>
+  </section>
 
   <!-- Quiz panel -->
-  <div class="quiz-panel" id="quizPanel">
+  <div class="quiz-panel panel" id="quizPanel">
     <h3>🎯 Мини-тест · 5 вопросов</h3>
     <div id="quizBody"></div>
     <div id="quizFooter"></div>
   </div>
 
   <!-- Subjects -->
-  <div class="section-title">📚 Предметы</div>
+  <div class="section-title" id="subjects"><h2>Мои предметы</h2><span>11 предметов · 5–9 классы</span></div>
   <div class="cards" id="subjectCards">
     <a class="card" data-subj="russian" href="russian/index.html"><div class="card-icon" style="background:linear-gradient(135deg,#ddd6fe,#c4b5fd)">📖</div><div class="card-body"><h2>Русский язык</h2><p>ОГЭ · Практика · 5–9 классы · Варианты</p><div class="card-xp" data-xp="russian"></div></div><div class="card-arrow">→</div></a>
     <a class="card" data-subj="math" href="math/index.html"><div class="card-icon" style="background:linear-gradient(135deg,#bfdbfe,#93c5fd)">🔢</div><div class="card-body"><h2>Математика</h2><p>ОГЭ · Практика · 5–9 классы · Варианты</p><div class="card-xp" data-xp="math"></div></div><div class="card-arrow">→</div></a>
@@ -123,7 +192,7 @@
       <label>Время напоминания</label>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <select id="notifyHour"></select>
-        <span style="color:#fff">:</span>
+        <span>:</span>
         <select id="notifyMinute"></select>
         <button type="button" class="app-btn secondary" onclick="var s=OgeApp.getNotify();s.hour=+document.getElementById('notifyHour').value;s.minute=+document.getElementById('notifyMinute').value;OgeApp.setNotify(s);toast('Время сохранено')">OK</button>
       </div>
@@ -135,30 +204,11 @@
 
   <div class="footer">ОГЭ · подготовка с нуля · заходи каждый день 🔥</div>
 </div>
+</div>
 
 <script src="app.js"></script>
 <script src="js/home.js"></script>
-
-
-
-
-
-
-
-
-<button type="button" id="aiClose" aria-label="Закрыть">×</button>
-  </div>
-  <div class="ai-body" id="aiBody"></div>
-  <div class="ai-foot">
-    <input id="aiInput" placeholder="Задай вопрос по ОГЭ…" maxlength="400" autocomplete="off">
-    <button type="button" class="send" id="aiSend">➤</button>
-    <a class="grok-link" id="aiGrokFull" href="https://grok.com" target="_blank" rel="noopener">Открыть полного Grok →</a>
-  </div>
-</div>
-
-
-
-
+<script src="js/home-dashboard.js"></script>
 <script src="ai-tutor-widget.js"></script>
 <script src="ai-coach.js"></script>
 <script src="extras.js"></script>
