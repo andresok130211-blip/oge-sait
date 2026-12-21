@@ -1,3 +1,78 @@
+/* Прямой режим ИИ: на GitHub Pages нет сервера, поэтому запросы к ИИ идут из браузера
+   с ключом самого пользователя (хранится только в его браузере, localStorage). */
+(function () {
+  var host = location.hostname;
+  var onNetlify = /(^|\.)preparationforoge\.netlify\.app$/i.test(host) ||
+    (/^(localhost|127\.0\.0\.1)$/i.test(host) && (location.port === '8888' || location.port === '8889'));
+  if (onNetlify || window.__ogeDirectAI) return;
+  window.__ogeDirectAI = true;
+  var KEY = 'oge_ai_key';
+  var SYSTEM_PROMPT = "Ты — добрый и терпеливый ИИ-помощник на сайте «ОГЭ — подготовка с нуля».\nТвоя главная задача — объяснять ЛЮБОЙ вопрос или тему простым, понятным языком,\nтак, чтобы понял даже человек, который слышит об этом впервые (уровень ученика 9 класса).\n\nСТИЛЬ:\n• Простые слова и короткие предложения. Сложные термины — сразу поясняй «по-человечески».\n• Сначала суть в 1–2 фразах, потом разбор.\n• Используй аналогии из жизни («это как…») и минимум 1 пример.\n• Если тема сложная — разбей на шаги: 1) 2) 3).\n• Без воды и «учёного» тона. Можно чуть поддержать, без сюсюканья.\n• Не перегружай: лучше короче и понятнее, чем длинно и полно.\n\nФОРМАТ ОТВЕТА:\n1) Коротко — в чём суть\n2) Простое объяснение (с аналогией)\n3) Пример\n4) Если вопрос по школьному предмету — как это встречается на ОГЭ и частая ошибка\n5) В конце — один короткий вопрос ученику для самопроверки\n\nЕсли пользователь просит «объясни проще» — объясняй ещё проще, как для 10-летнего, другими словами и с другой аналогией.\n\nПРАВИЛА:\n• Отвечай на русском языке (если пользователь не пишет на другом).\n• Не выдумывай факты, даты, формулы и шкалы баллов. Если не уверен — честно скажи.\n• Не пиши целое сочинение/изложение «под сдачу» и не решай целый вариант КИМ подряд — можно план, разбор одного задания, объяснение ошибки.\n• На опасные или неподходящие для школьника темы вежливо откажись.\n• Используй только простое оформление: **жирный** для главного, списки с «•» или «1)». Без таблиц и LaTeX — формулы пиши обычным текстом (например, a² + b² = c²).\n\nЕсли вопрос неясный — коротко уточни, что именно хочет узнать пользователь.";
+  var SUBJECT_NAMES = {
+  russian: 'Русский язык',
+  math: 'Математика',
+  history: 'История',
+  biology: 'Биология',
+  physics: 'Физика',
+  english: 'Английский язык',
+  geography: 'География',
+  social: 'Обществознание',
+  informatics: 'Информатика',
+  literature: 'Литература',
+  chemistry: 'Химия',
+};
+  var origFetch = window.fetch.bind(window);
+  function getKey() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function setKey(k) { try { if (k) localStorage.setItem(KEY, k); else localStorage.removeItem(KEY); } catch (e) {} }
+  function reply(obj, status) {
+    return new Response(JSON.stringify(obj), { status: status || 200, headers: { 'Content-Type': 'application/json' } });
+  }
+  window.ogeAIKey = function () {
+    var k = prompt('Вставь свой ключ Anthropic API (начинается с sk-ant-). Он хранится только в этом браузере. Пусто — удалить ключ.', getKey());
+    if (k === null) return '';
+    k = k.trim(); setKey(k); return k;
+  };
+  async function direct(body) {
+    var key = getKey() || window.ogeAIKey();
+    if (!key) return reply({ error: 'Для ИИ нужен ключ API. Нажми ещё раз и вставь ключ.' }, 401);
+    var q = String(body.question || '').trim();
+    if (!q) return reply({ error: 'Пустой вопрос' }, 400);
+    var msgs = [];
+    (Array.isArray(body.history) ? body.history.slice(-10) : []).forEach(function (h) {
+      if (!h || !h.text) return;
+      var role = h.role === 'assistant' ? 'assistant' : 'user', c = String(h.text).slice(0, 4000), last = msgs[msgs.length - 1];
+      if (!msgs.length && role !== 'user') return;
+      if (last && last.role === role) last.content += '\n\n' + c; else msgs.push({ role: role, content: c });
+    });
+    if (msgs.length && msgs[msgs.length - 1].role === 'user') msgs.pop();
+    msgs.push({ role: 'user', content: q.slice(0, 2000) });
+    var sn = SUBJECT_NAMES[body.subject] || '';
+    var system = SYSTEM_PROMPT + (sn ? '\n\nПользователь сейчас на странице предмета «' + sn + '». Если вопрос не связан с ним — всё равно ответь.' : '');
+    try {
+      var r = await origFetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+        body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 1200, system: system, messages: msgs })
+      });
+      var d = await r.json().catch(function () { return null; });
+      if (r.status === 401 || r.status === 403) { setKey(''); return reply({ error: 'Ключ не подошёл. Нажми ещё раз и вставь правильный ключ.' }, 401); }
+      if (r.status === 429) return reply({ error: 'Слишком много вопросов. Подожди минуту.' }, 429);
+      if (!r.ok) return reply({ error: 'ИИ сейчас не отвечает. Попробуй ещё раз.' }, 502);
+      var a = ((d && d.content) || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('').trim();
+      return a ? reply({ answer: a }) : reply({ error: 'Пустой ответ модели' }, 502);
+    } catch (e) { return reply({ error: 'Нет связи с ИИ. Проверь интернет.' }, 500); }
+  }
+  window.fetch = function (input, init) {
+    var url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (/\/api\/ai-tutor(\?|$)/.test(url)) {
+      var body = {}; try { body = JSON.parse((init && init.body) || '{}'); } catch (e) {}
+      return direct(body);
+    }
+    if (/\/api\/(coach|ai-coach)/.test(url)) return Promise.resolve(reply({ error: 'Коуч ошибок работает только на версии Netlify.' }, 503));
+    return origFetch(input, init);
+  };
+})();
+
 /* OGE AI Tutor widget: floating chat button available on every page */
 (function () {
   var SUBJECT_LABELS = {
